@@ -117,6 +117,7 @@ public partial class IEngineFactory
     }
 }
 
+#if !DILIGENT_BROWSER
 public partial class IEngineFactoryD3D11
 {
     public unsafe void CreateDeviceAndContextsD3D11(EngineD3D11CreateInfo createInfo, out IRenderDevice renderDevice, out IDeviceContext[] contexts)
@@ -170,3 +171,4 @@ public partial class IEngineFactoryVk
             });
     }
 }
+#endif

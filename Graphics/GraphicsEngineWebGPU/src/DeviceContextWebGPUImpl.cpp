@@ -915,6 +915,44 @@ void DeviceContextWebGPUImpl::UpdateTexture(ITexture*                      pText
 {
     TDeviceContextBase::UpdateTexture(pTexture, MipLevel, Slice, DstBox, SubresData, SrcBufferStateTransitionMode, DstTextureStateTransitionMode);
 
+#if PLATFORM_WEB
+    // Queue writes cannot overtake commands already recorded by the context.
+    const auto& Desc = pTexture->GetDesc();
+    if (!m_wgpuCommandEncoder && m_pActiveRenderPass == nullptr &&
+        m_SignaledFences.empty() && m_PendingTimeQueries.empty() &&
+        m_PendingStagingReads.empty() && m_PendingStagingWrites.empty() &&
+        m_DynamicMemPages.empty() && m_UploadMemPages.empty() &&
+        Desc.Type == RESOURCE_DIM_TEX_3D && Desc.Format == TEX_FORMAT_R8_UNORM &&
+        SubresData.pSrcBuffer == nullptr && SubresData.pData != nullptr &&
+        DstBox.Width() > 0 && DstBox.Height() > 0 && DstBox.Depth() > 0 &&
+        SubresData.Stride >= DstBox.Width() &&
+        SubresData.Stride <= 0xffffffffu &&
+        SubresData.DepthStride <= 0xffffffffu &&
+        SubresData.DepthStride == SubresData.Stride * DstBox.Height())
+    {
+        const Uint64 DataSize = (DstBox.Depth() - 1) * SubresData.DepthStride +
+            (DstBox.Height() - 1) * SubresData.Stride + DstBox.Width();
+        if (static_cast<Uint64>(static_cast<size_t>(DataSize)) == DataSize)
+        {
+            auto* pTextureWebGPU = ClassPtrCast<TextureWebGPUImpl>(pTexture);
+            WGPUTexelCopyTextureInfo Destination{};
+            Destination.texture  = pTextureWebGPU->GetWebGPUTexture();
+            Destination.aspect   = WGPUTextureAspect_All;
+            Destination.origin.x = DstBox.MinX;
+            Destination.origin.y = DstBox.MinY;
+            Destination.origin.z = Slice != 0 ? Slice : DstBox.MinZ;
+            Destination.mipLevel = MipLevel;
+            WGPUTexelCopyBufferLayout Layout{};
+            Layout.bytesPerRow  = static_cast<Uint32>(SubresData.Stride);
+            Layout.rowsPerImage = DstBox.Height();
+            WGPUExtent3D Size{DstBox.Width(), DstBox.Height(), DstBox.Depth()};
+            wgpuQueueWriteTexture(m_wgpuQueue, &Destination, SubresData.pData,
+                                  static_cast<size_t>(DataSize), &Layout, &Size);
+            return;
+        }
+    }
+#endif
+
     EndCommandEncoders();
 
     if (SubresData.pSrcBuffer != nullptr)

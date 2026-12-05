@@ -388,10 +388,16 @@ endif()
 add_library(Diligent-BuildSettings INTERFACE)
 
 if (PLATFORM_WEB)
-    target_compile_options(Diligent-BuildSettings INTERFACE
-        "-pthread"
-        "-mbulk-memory"
-    )
+    option(DILIGENT_WEB_USE_PTHREADS "Enable pthreads for Web builds" ON)
+    option(DILIGENT_WEB_USE_WASM_EXCEPTIONS "Use native WebAssembly exception handling" OFF)
+    target_compile_options(Diligent-BuildSettings INTERFACE "-mbulk-memory")
+    if (DILIGENT_WEB_USE_PTHREADS)
+        target_compile_options(Diligent-BuildSettings INTERFACE "-pthread")
+    endif()
+    if (DILIGENT_WEB_USE_WASM_EXCEPTIONS)
+        target_compile_options(Diligent-BuildSettings INTERFACE "-fwasm-exceptions")
+        target_link_options(Diligent-BuildSettings INTERFACE "-fwasm-exceptions")
+    endif()
 endif()
 
 target_link_libraries(Diligent-BuildSettings INTERFACE Diligent-PublicBuildSettings)

@@ -185,7 +185,7 @@ PRIVATE
     DILIGENT_NO_HLSL=$<BOOL:${DILIGENT_NO_HLSL}>
 )
 
-if (PLATFORM_WEB)
+if (PLATFORM_WEB AND DILIGENT_WEB_USE_PTHREADS)
     target_link_options(Diligent-GraphicsEngineWebGPU-static PUBLIC "-pthread")
 endif()
 

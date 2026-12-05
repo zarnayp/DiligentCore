@@ -278,7 +278,10 @@ elseif(PLATFORM_IOS)
     # Silence GLES deprecation warnings
     target_compile_definitions(Diligent-GraphicsEngineOpenGL-static PUBLIC GLES_SILENCE_DEPRECATION)
 elseif(PLATFORM_WEB)
-    target_link_options(Diligent-GraphicsEngineOpenGL-static PUBLIC "-sFULL_ES3=1" "-pthread")
+    target_link_options(Diligent-GraphicsEngineOpenGL-static PUBLIC "-sFULL_ES3=1")
+    if (DILIGENT_WEB_USE_PTHREADS)
+        target_link_options(Diligent-GraphicsEngineOpenGL-static PUBLIC "-pthread")
+    endif()
 endif()
 
 if(PLATFORM_WIN32)

@@ -728,7 +728,7 @@ void EngineFactoryWebGPUImpl::AttachToWebGPUDevice(void*                        
         pDeviceContextWebGPU->QueryInterface(IID_DeviceContext, ppImmediateContext);
         pRenderDeviceWebGPU->SetImmediateContext(0, pDeviceContextWebGPU);
     }
-    catch (const std::runtime_error&)
+    catch (const std::runtime_error& Error)
     {
         if (*ppDevice)
         {
@@ -742,7 +742,7 @@ void EngineFactoryWebGPUImpl::AttachToWebGPUDevice(void*                        
             *ppImmediateContext = nullptr;
         }
 
-        LOG_ERROR("Failed to create WebGPU-based render device and context");
+        LOG_ERROR("Failed to create WebGPU-based render device and context: ", Error.what());
     }
 }
 

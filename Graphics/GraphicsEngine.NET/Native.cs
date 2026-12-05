@@ -32,11 +32,20 @@ namespace Diligent;
 public static partial class Native
 {
     private static readonly Dictionary<Type, Func<IntPtr>> Callbacks = new() {
+#if DILIGENT_BROWSER
+                { typeof(IEngineFactoryWebGPU), GetEngineFactoryWebGPUHandle },
+#else
                 { typeof(IEngineFactoryD3D11),  GetEngineFactoryD3D11_},
                 { typeof(IEngineFactoryD3D12),  GetEngineFactoryD3D12_ },
                 { typeof(IEngineFactoryVk),     GetEngineFactoryVk_ },
                 { typeof(IEngineFactoryOpenGL), GetEngineFactoryOpenGL_ }
+#endif
             };
+
+#if DILIGENT_BROWSER
+    [System.Runtime.InteropServices.DllImport("DiligentWebGpuInterop", EntryPoint = "diligent_webgpu_get_factory")]
+    private static extern IntPtr GetEngineFactoryWebGPUHandle();
+#endif
 
     public static T CreateEngineFactory<T>() where T : IEngineFactory
     {
